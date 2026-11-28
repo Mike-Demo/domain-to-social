@@ -66,7 +66,7 @@ const TIERS = [
   { priceId: null, plan: "free" as PlanTier, name: "Free Radar", price: "$0", items: ["1 domain at a time", "No account needed", "Share links"] },
   { priceId: "operative_monthly" as const, plan: "operative" as PlanTier, name: "Operative", price: "$5 / mo", items: ["Account + lookup history", "Saved lists + CSV/JSON export", "Bulk: 5 domains per run"] },
   { priceId: "deep_recon_monthly" as const, plan: "deep_recon" as PlanTier, name: "Deep Recon", price: "$10 / mo", items: ["Everything in Operative", "Deep page checks for blocked sites (300 / 30 days)", "Bulk: 25 per run"] },
-  { priceId: "brand_command_monthly" as const, plan: "brand_command" as PlanTier, name: "Brand Command", price: "$20 / mo", items: ["Everything in Deep Recon", "Deep page checks (1,000 / 30 days)", "Live browser checks (20 / day)", "Coming soon: claim your domain, public brand page, monitoring + alerts"] },
+  { priceId: "brand_command_monthly" as const, plan: "brand_command" as PlanTier, name: "Brand Command", price: "$20 / mo", items: ["Everything in Deep Recon", "Deep page checks (1,000 / 30 days)", "Live browser checks (20 / day)", "Bulk: 100 domains per run", "Assistant (MCP) lookups: 2,500 / day", "Coming soon: claim your domain, public brand page, monitoring + alerts"] },
 ];
 
 type PriceId = NonNullable<(typeof TIERS)[number]["priceId"]>;

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireMfaAuth } from "./mfa-middleware";
 import type { Json } from "@/integrations/supabase/types";
-import { planRank } from "./entitlements";
+import { ASSISTANT_LOOKUPS_PER_DAY, BROWSER_RUNS_PER_DAY, ENRICHED_LOOKUPS_PER_MONTH, MAX_BATCH_SIZE, planRank } from "./entitlements";
 import { entitlementsFromSub, subscriptionActive } from "./billing";
 import type { LookupResult } from "@/lib/social/types";
 import { reserveBatchLookupQuota, reserveLookupQuota } from "./lookup-quota.server";
@@ -35,8 +35,42 @@ export const getMyAccount = createServerFn({ method: "GET" })
         ? context.supabase.from("lists").select("id,name,created_at,list_items(count)").order("created_at", { ascending: false })
         : Promise.resolve({ data: null }),
     ]);
+    const day = new Date(Date.now() - 86_400_000).toISOString();
+    const month = new Date(Date.now() - 30 * 86_400_000).toISOString();
+    const base = () => context.supabase.from("browser_runs").select("id", { count: "exact", head: true }).eq("user_id", context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [rendersUsed, browserUsed, mcpUsed, appsumo] = await Promise.all([
+      base().like("domain", "enrich:%").gte("run_at", month).then((r) => r.count ?? 0),
+      base().not("domain", "like", "enrich:%").not("domain", "like", "mcp:%").not("domain", "like", "gift:%").gte("run_at", day).then((r) => r.count ?? 0),
+      base().like("domain", "mcp:%").gte("run_at", day).then((r) => r.count ?? 0),
+      // License record: the caller's own AppSumo redemptions (code notes aren't readable by accounts).
+      supabaseAdmin
+        .from("gift_redemptions")
+        .select("plan,redeemed_at,gift_codes!inner(note,disabled_at)")
+        .eq("user_id", context.userId)
+        .eq("gift_codes.note", "appsumo")
+        .is("gift_codes.disabled_at", null)
+        .order("redeemed_at", { ascending: true }),
+    ]);
+    const appsumoRows = appsumo.data ?? [];
     return {
       entitlements: ent,
+      limits: {
+        batchSize: ent.batchSize,
+        assistantPerDay: ASSISTANT_LOOKUPS_PER_DAY[ent.plan],
+        assistantUsed: mcpUsed,
+        rendersPer30d: ENRICHED_LOOKUPS_PER_MONTH[ent.plan],
+        rendersUsed,
+        browserPerDay: ent.browserAgent ? BROWSER_RUNS_PER_DAY : 0,
+        browserUsed,
+      },
+      appsumo: appsumoRows.length
+        ? {
+            codes: appsumoRows.length,
+            plan: appsumoRows[appsumoRows.length - 1]?.plan ?? "operative",
+            firstRedeemed: appsumoRows[0]?.redeemed_at ?? null,
+          }
+        : null,
       gift: activeGift,
       subscription: sub
         ? {
@@ -143,14 +177,18 @@ export const memberLookup = createServerFn({ method: "POST" })
 
 export const runBatch = createServerFn({ method: "POST" })
   .middleware([requireMfaAuth])
-  .validator((d: unknown) => z.object({ urls: z.array(z.string().trim().max(500)).min(1).max(25) }).parse(d))
+  .validator((d: unknown) => z.object({ urls: z.array(z.string().trim().max(500)).min(1).max(MAX_BATCH_SIZE) }).parse(d))
   .handler(async ({ data, context }) => {
     const ent = await loadEntitlements(context);
     if (ent.batchSize === 0) throw new Error("Bulk searching needs the Operative plan.");
     if (data.urls.length > ent.batchSize) throw new Error(`Your plan allows ${ent.batchSize} domains per run.`);
     await reserveBatchLookupQuota(context.userId, data.urls);
     const { lookupDomain } = await import("@/lib/social/lookup.server");
-    const settled = await Promise.allSettled(data.urls.map((u) => lookupDomain(u, { enrich: ent.enrichment, browserAgent: ent.browserAgent, reserveBrowserRun: browserReserver(context), reserveEnrichment: enrichmentReserver(context, ent.plan) })));
+    // Run in small groups so a 100-site batch never opens hundreds of outbound requests at once.
+    const settled: PromiseSettledResult<LookupResult>[] = [];
+    for (let i = 0; i < data.urls.length; i += 10) {
+      settled.push(...(await Promise.allSettled(data.urls.slice(i, i + 10).map((u) => lookupDomain(u, { enrich: ent.enrichment, browserAgent: ent.browserAgent, reserveBrowserRun: browserReserver(context), reserveEnrichment: enrichmentReserver(context, ent.plan) })))));
+    }
     const out = settled.map((s, i) =>
       s.status === "fulfilled"
         ? { input: data.urls[i] ?? "", ok: true as const, result: s.value }

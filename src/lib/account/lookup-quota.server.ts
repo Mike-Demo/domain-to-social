@@ -3,7 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { isPublicHttpUrl, normalizeInputUrl } from "@/lib/social/lookup.server";
 
 export function lookupQuotaHosts(inputs: string[]): string[] {
-  if (inputs.length < 1 || inputs.length > 25) throw new Error("Enter between 1 and 25 sites.");
+  if (inputs.length < 1 || inputs.length > 100) throw new Error("Enter between 1 and 100 sites.");
   const hosts = inputs.map((input) => {
     const url = normalizeInputUrl(input);
     if (!isPublicHttpUrl(url)) throw new Error("Please enter a public website address.");
@@ -17,7 +17,7 @@ type QuotaClient = Pick<SupabaseClient<Database>, "rpc">;
 
 /** Invalid rows never fetch a target; leave their errors to the batch's per-row lookup handling. */
 export async function reserveBatchLookupQuota(userId: string, inputs: string[], db?: QuotaClient): Promise<void> {
-  if (inputs.length < 1 || inputs.length > 25) throw new Error("Enter between 1 and 25 sites.");
+  if (inputs.length < 1 || inputs.length > 100) throw new Error("Enter between 1 and 100 sites.");
   const validInputs = inputs.filter((input) => {
     try {
       lookupQuotaHosts([input]);

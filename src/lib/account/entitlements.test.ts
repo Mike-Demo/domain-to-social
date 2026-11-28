@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { browserRunAllowed, enrichmentAllowed, entitlementsFor } from "./entitlements";
+import { assistantLookupAllowed, browserRunAllowed, enrichmentAllowed, entitlementsFor } from "./entitlements";
 import { hasSecondFactor } from "./mfa";
 
 describe("live-browser fallback", () => {
@@ -34,5 +34,21 @@ describe("two-factor requirement", () => {
     expect(hasSecondFactor({ aal: "aal2" })).toBe(true);
     expect(hasSecondFactor({ aal: "aal1" })).toBe(false);
     expect(hasSecondFactor(null)).toBe(false);
+  });
+});
+
+describe("Brand Command and assistant limits", () => {
+  it("gives Brand Command 100 domains per batch run", () => {
+    expect(entitlementsFor("brand_command").batchSize).toBe(100);
+    expect(entitlementsFor("deep_recon").batchSize).toBe(25);
+    expect(entitlementsFor("operative").batchSize).toBe(5);
+  });
+  it("caps assistant lookups at 100 / 500 / 2,500 per day by tier", () => {
+    expect(assistantLookupAllowed("operative", 99)).toBe(true);
+    expect(assistantLookupAllowed("operative", 100)).toBe(false);
+    expect(assistantLookupAllowed("deep_recon", 499)).toBe(true);
+    expect(assistantLookupAllowed("deep_recon", 500)).toBe(false);
+    expect(assistantLookupAllowed("brand_command", 2499)).toBe(true);
+    expect(assistantLookupAllowed("brand_command", 2500)).toBe(false);
   });
 });

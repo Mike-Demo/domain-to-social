@@ -9,12 +9,20 @@ export function planRank(plan: PlanTier): number {
 /** Daily cap on live-browser (Browser Use) fallback runs per account. */
 export const BROWSER_RUNS_PER_DAY = 20;
 
-/** Lookups an account can run through connected assistants per rolling 24 hours. */
-export const ASSISTANT_LOOKUPS_PER_DAY = 100;
+/** Lookups an account can run through connected assistants (MCP) per rolling 24 hours, by plan. */
+export const ASSISTANT_LOOKUPS_PER_DAY: Record<PlanTier, number> = {
+  free: 100,
+  operative: 100,
+  deep_recon: 500,
+  brand_command: 2500,
+};
 
-export function assistantLookupAllowed(usedLast24h: number): boolean {
-  return usedLast24h < ASSISTANT_LOOKUPS_PER_DAY;
+export function assistantLookupAllowed(plan: PlanTier, usedLast24h: number): boolean {
+  return usedLast24h < ASSISTANT_LOOKUPS_PER_DAY[plan];
 }
+
+/** Largest bulk run any plan allows (Brand Command). */
+export const MAX_BATCH_SIZE = 100;
 
 /** Monthly cap on paid page-render (Firecrawl) lookups, by plan. 0 = no access. */
 export const ENRICHED_LOOKUPS_PER_MONTH: Record<PlanTier, number> = {
@@ -44,7 +52,7 @@ export function entitlementsFor(plan: PlanTier): Entitlements {
   return {
     plan,
     savedLists: r >= 1,
-    batchSize: r >= 2 ? 25 : r >= 1 ? 5 : 0,
+    batchSize: r >= 3 ? MAX_BATCH_SIZE : r >= 2 ? 25 : r >= 1 ? 5 : 0,
     enrichment: r >= 2,
     browserAgent: r >= 3,
     brandMode: r >= 3,

@@ -1,6 +1,6 @@
 // Machine-readable documents for AI agents. Every claim here must match the live site and code.
 export const SITE = "https://magicmanta.com";
-export const LAST_UPDATED = "2026-10-08";
+export const LAST_UPDATED = "2026-11-28";
 export const SUPPORT_EMAIL = "support-magicmanta@agentmail.to";
 export const AUTH_SERVER_METADATA = "https://cylatnxyocxtmmnejajy.supabase.co/auth/v1/.well-known/oauth-authorization-server";
 
@@ -59,12 +59,13 @@ Prices in USD. Source of truth: ${SITE}/pricing
 - Everything in Deep Recon
 - Deep page checks (1,000 / 30 days)
 - Live browser checks (20 / day)
+- Bulk: 100 per run
 - Coming soon: claim your domain, public brand page, monitoring + alerts
 
 ## Limits
 - Free lookups (no account): 10 lookups and 20 brand searches per minute from one network
-- Signed-in lookups: 30 sites per minute per account, including batches
-- MCP (assistant) lookups: 100 per account per day
+- Signed-in lookups: 100 sites per minute per account, including batches
+- MCP (assistant) lookups per account per day: 100 on Free Radar and Operative, 500 on Deep Recon, 2,500 on Brand Command
 - Full policy: ${SITE}/fair-use
 `;
 
@@ -97,7 +98,7 @@ Not applicable — no custom exchange endpoint. Exchange the authorization code 
 
 ## Use the access_token
 
-Send \`Authorization: Bearer <access_token>\` on every request to ${SITE}/mcp. Tools: lookup_socials, list_my_lookups, list_my_lists. MCP lookups are capped at 100 per account per day.
+Send \`Authorization: Bearer <access_token>\` on every request to ${SITE}/mcp. Tools: lookup_socials, list_my_lookups, list_my_lists. MCP lookups are capped per account per day by plan: 100 on Free Radar and Operative, 500 on Deep Recon, 2,500 on Brand Command.
 
 ## Errors
 

@@ -48,7 +48,7 @@
 - No public REST API exists today; /api/public/radar is not available.
 - The @magicmanta/react SDK is not published yet.
 - The website lookup works without signing in; saved lookups, lists, paid plans and the MCP server require an account.
-- MCP lookups are capped at 100 per account per day. Plan limits are described at /pricing and /fair-use.
+- MCP lookups per account per day: 100 on Free Radar and Operative, 500 on Deep Recon, 2,500 on Brand Command. Plan limits are described at /pricing and /fair-use.
 - Automated use should be polite: sequential requests, cache where possible.
 
 ## Contact

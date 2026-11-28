@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Shell, SubHeader } from "@/components/diggr/Chrome";
-import { ENRICHED_LOOKUPS_PER_MONTH, BROWSER_RUNS_PER_DAY } from "@/lib/account/entitlements";
+import { ASSISTANT_LOOKUPS_PER_DAY, ENRICHED_LOOKUPS_PER_MONTH, BROWSER_RUNS_PER_DAY, MAX_BATCH_SIZE } from "@/lib/account/entitlements";
 
 const TITLE = "M4G1C M4NT4 // Fair use policy";
 const DESC = "Usage limits that keep M4G1C M4NT4 fast, free to try, and affordable for everyone.";
@@ -23,10 +23,11 @@ export const Route = createFileRoute("/fair-use")({
 
 const LIMITS: ReadonlyArray<readonly [string, string]> = [
   ["Free lookups (no account)", "10 lookups and 20 brand searches per minute from one network"],
-  ["Signed-in lookups", "30 sites per minute per account, including batches"],
-  ["Batch size", "5 sites per run on Operative, 25 on Deep Recon and Brand Command"],
+  ["Signed-in lookups", "100 sites per minute per account, including batches"],
+  ["Batch size", `5 sites per run on Operative, 25 on Deep Recon, ${MAX_BATCH_SIZE} on Brand Command`],
   ["Deep page renders", `${ENRICHED_LOOKUPS_PER_MONTH.deep_recon} lookups per 30 days on Deep Recon, ${ENRICHED_LOOKUPS_PER_MONTH.brand_command} on Brand Command`],
   ["Live browser checks", `${BROWSER_RUNS_PER_DAY} per day on Brand Command`],
+  ["Assistant (MCP) lookups", `${ASSISTANT_LOOKUPS_PER_DAY.operative} per day on Free Radar and Operative, ${ASSISTANT_LOOKUPS_PER_DAY.deep_recon} on Deep Recon, ${ASSISTANT_LOOKUPS_PER_DAY.brand_command} on Brand Command`],
 ];
 
 function FairUse() {

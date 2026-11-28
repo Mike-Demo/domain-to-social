@@ -158,6 +158,37 @@ function Account() {
             </div>
 
             <div className={panel}>
+              <h2 className="font-headline text-headline-sm text-paper-distressed uppercase">Your limits</h2>
+              <dl className="gap-space-xs flex flex-col font-code-terminal text-body-sm text-paper-distressed">
+                {([
+                  ["Bulk search", data.limits.batchSize ? `${data.limits.batchSize} domains per run` : "Not included"],
+                  ["Assistant (MCP) lookups", `${data.limits.assistantUsed} of ${data.limits.assistantPerDay.toLocaleString()} used today`],
+                  ["Deep page renders", data.limits.rendersPer30d ? `${data.limits.rendersUsed} of ${data.limits.rendersPer30d.toLocaleString()} used in the last 30 days` : "Not included"],
+                  ["Live browser checks", data.limits.browserPerDay ? `${data.limits.browserUsed} of ${data.limits.browserPerDay} used today` : "Not included"],
+                ] as const).map(([k, v]) => (
+                  <div key={k} className="gap-space-sm flex flex-wrap justify-between border-t-2 border-outline-variant pt-space-xs">
+                    <dt className="text-on-surface-variant">{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            {data.appsumo && (
+              <div className={panel}>
+                <h2 className="font-headline text-headline-sm text-paper-distressed uppercase">AppSumo license</h2>
+                <p className="font-code-terminal text-body-sm text-paper-distressed">
+                  {data.appsumo.codes} of 3 code{data.appsumo.codes === 1 ? "" : "s"} redeemed — Tier {data.appsumo.codes}: lifetime {PLAN_LABEL[data.appsumo.plan]}
+                </p>
+                {data.appsumo.firstRedeemed && (
+                  <p className="font-code-terminal text-body-sm text-on-surface-variant">
+                    License active since {new Date(data.appsumo.firstRedeemed).toLocaleDateString()}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className={panel}>
               <h2 className="font-headline text-headline-sm text-paper-distressed uppercase">Two-factor backup codes</h2>
               {newCodes ? (
                 <BackupCodes codes={newCodes} onDone={() => setNewCodes(null)} />

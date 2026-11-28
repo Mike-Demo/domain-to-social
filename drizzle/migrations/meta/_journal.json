@@ -92,6 +92,13 @@
       "when": 1795745719425,
       "tag": "0012_remove_email_based_admin_grant",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795901769759,
+      "tag": "0013_raise_account_lookup_quota_for_brand_command_batches",
+      "breakpoints": true
     }
   ]
 }

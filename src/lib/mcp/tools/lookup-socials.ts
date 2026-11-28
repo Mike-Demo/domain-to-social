@@ -24,6 +24,10 @@ export default defineTool({
     } catch (e) {
       throw new ToolError(e instanceof Error ? e.message : "Couldn't check lookup usage.");
     }
+    // Same pipeline as the website Radar: the caller's plan decides the daily cap and Firecrawl / live-browser fallbacks.
+    const planCtx = { supabase: db, userId: u.user.id };
+    const { loadEntitlements, lookupOptionsFor } = await import("@/lib/account/plan-access.server");
+    const ent = await loadEntitlements(planCtx);
     const since = new Date(Date.now() - 86_400_000).toISOString();
     const { count } = await db
       .from("browser_runs")
@@ -31,13 +35,9 @@ export default defineTool({
       .eq("user_id", u.user.id)
       .like("domain", `${MCP_PREFIX}%`)
       .gte("run_at", since);
-    if (!assistantLookupAllowed(count ?? 0)) throw new ToolError(`Daily limit of ${ASSISTANT_LOOKUPS_PER_DAY} assistant lookups reached. Try again tomorrow.`);
+    if (!assistantLookupAllowed(ent.plan, count ?? 0)) throw new ToolError(`Daily limit of ${ASSISTANT_LOOKUPS_PER_DAY[ent.plan]} assistant lookups reached. Try again tomorrow.`);
     const { error: logErr } = await db.from("browser_runs").insert({ user_id: u.user.id, domain: `${MCP_PREFIX}${url.slice(0, 200)}` });
     if (logErr) throw new ToolError("Couldn't record usage — try again.");
-    // Same pipeline as the website Radar: the caller's plan decides Firecrawl / live-browser fallbacks.
-    const planCtx = { supabase: db, userId: u.user.id };
-    const { loadEntitlements, lookupOptionsFor } = await import("@/lib/account/plan-access.server");
-    const ent = await loadEntitlements(planCtx);
     const { lookupDomain } = await import("@/lib/social/lookup.server");
     let r;
     try {
