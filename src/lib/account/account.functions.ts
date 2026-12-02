@@ -129,12 +129,16 @@ export const deleteList = createServerFn({ method: "POST" })
 
 export const addToList = createServerFn({ method: "POST" })
   .middleware([requireMfaAuth])
-  .validator((d: { listId: string; results: LookupResult[] }) => d)
+  .validator((d: { listId: string; results: LookupResult[] }) => {
+    // One save holds at most one batch run's worth of rows; nothing is silently dropped.
+    const parsed = z.object({ listId: z.string().uuid(), results: z.array(z.unknown()).max(MAX_BATCH_SIZE) }).parse(d);
+    return { listId: parsed.listId, results: parsed.results as LookupResult[] };
+  })
   .handler(async ({ data, context }) => {
     await requireLists(context);
     const { data: owned } = await context.supabase.from("lists").select("id").eq("id", data.listId).maybeSingle();
     if (!owned) throw new Error("List not found.");
-    const rows = data.results.slice(0, 25).map((r) => ({
+    const rows = data.results.map((r) => ({
       list_id: data.listId,
       user_id: context.userId,
       domain: r.domain,
