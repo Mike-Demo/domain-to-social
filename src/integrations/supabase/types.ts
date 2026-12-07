@@ -21,6 +21,7 @@ export type Database = {
           run_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           domain: string
           id?: string
@@ -49,6 +50,7 @@ export type Database = {
           plan: Database["public"]["Enums"]["plan_tier"]
           uses: number
         }
+        ComputedFields: never
         Insert: {
           code_hash: string
           created_at?: string
@@ -86,6 +88,7 @@ export type Database = {
           redeemed_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code_id: string
           gift_until?: string | null
@@ -118,15 +121,16 @@ export type Database = {
           domain: string
           id: string
           list_id: string
-          result: Json
+          result: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           domain: string
           id?: string
           list_id: string
-          result: Json
+          result: NonNullable<Json>
           user_id: string
         }
         Update: {
@@ -134,7 +138,7 @@ export type Database = {
           domain?: string
           id?: string
           list_id?: string
-          result?: Json
+          result?: NonNullable<Json>
           user_id?: string
         }
         Relationships: [
@@ -154,6 +158,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -174,6 +179,7 @@ export type Database = {
           key: string
           reset_at: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           key: string
@@ -191,21 +197,22 @@ export type Database = {
           checked_at: string
           domain: string
           id: string
-          result: Json
+          result: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string
           domain: string
           id?: string
-          result: Json
+          result: NonNullable<Json>
           user_id: string
         }
         Update: {
           checked_at?: string
           domain?: string
           id?: string
-          result?: Json
+          result?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -218,6 +225,7 @@ export type Database = {
           used_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code_hash: string
           created_at?: string
@@ -242,6 +250,7 @@ export type Database = {
           owner_email: string | null
           owner_name: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -272,6 +281,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cancel_at_period_end?: boolean
           current_period_end?: string | null
@@ -306,6 +316,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -336,7 +347,7 @@ export type Database = {
       }
       admin_disable_gift_code: { Args: { _id: string }; Returns: undefined }
       admin_list_gift_codes: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           disabled_at: string
@@ -363,6 +374,7 @@ export type Database = {
         Args: { _hosts: string[]; _user_id: string }
         Returns: boolean
       }
+      session_mfa_ok: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       app_role: "admin"

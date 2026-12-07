@@ -59,7 +59,7 @@ export default defineTool({
     // Save to the same history the website's Radar writes to, so list_my_lookups sees it.
     const { error: saveErr } = await db
       .from("lookups")
-      .insert({ user_id: u.user.id, domain: r.domain, result: r as unknown as Json });
+      .insert({ user_id: u.user.id, domain: r.domain, result: r as unknown as NonNullable<Json> });
     const saveNote = saveErr ? "\n(Note: couldn't save this lookup to your history.)" : "";
     const lines = profiles.map(
       (p) => `${p.platform}: ${p.handle} ${p.url} [${p.verified ? "verified" : "unverified"}, ${p.strength}]`,

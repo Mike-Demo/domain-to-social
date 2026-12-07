@@ -99,6 +99,13 @@
       "when": 1795901769759,
       "tag": "0013_raise_account_lookup_quota_for_brand_command_batches",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796612689794,
+      "tag": "0014_tighten_plan_check_and_history_mfa",
+      "breakpoints": true
     }
   ]
 }

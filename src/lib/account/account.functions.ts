@@ -98,7 +98,7 @@ export const saveLookup = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("lookups").insert({
       user_id: context.userId,
       domain: data.result.domain,
-      result: data.result as unknown as Json,
+      result: data.result as unknown as NonNullable<Json>,
     });
     if (error) throw new Error("Could not save to history.");
     return { ok: true };
@@ -142,7 +142,7 @@ export const addToList = createServerFn({ method: "POST" })
       list_id: data.listId,
       user_id: context.userId,
       domain: r.domain,
-      result: r as unknown as Json,
+      result: r as unknown as NonNullable<Json>,
     }));
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("list_items").insert(rows);
@@ -201,7 +201,7 @@ export const runBatch = createServerFn({ method: "POST" })
     const ok = out.flatMap((o) => (o.ok ? [o.result] : []));
     if (ok.length) {
       await context.supabase.from("lookups").insert(
-        ok.map((r) => ({ user_id: context.userId, domain: r.domain, result: r as unknown as Json })),
+        ok.map((r) => ({ user_id: context.userId, domain: r.domain, result: r as unknown as NonNullable<Json> })),
       );
     }
     return out;

@@ -125,8 +125,12 @@ export async function verifyWebhook(req: Request, env: StripeEnv): Promise<Webho
   return JSON.parse(body) as WebhookEvent;
 }
 
-/** Decide test vs live from the request host, never from client input. */
+/**
+ * Decide test vs live. The Host header is caller-controlled, so a production build is
+ * always live; only the development server (preview) may pick sandbox from the host.
+ */
 export function stripeEnvForHost(host: string | null | undefined): StripeEnv {
+  if (!import.meta.env.DEV) return "live";
   const h = (host ?? "").toLowerCase();
   if (!h || h.startsWith("localhost") || h.includes("id-preview--") || h.includes("-dev.lovable.app") || h.includes("lovableproject.com")) {
     return "sandbox";

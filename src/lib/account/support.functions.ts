@@ -15,6 +15,15 @@ function assertTicketQuota(userId: string): void {
   buckets.set(userId, recent);
 }
 
+/** Receipts go only to addresses the sign-in service confirmed via password or Google sign-in. */
+async function hasVerifiedEmail(supabase: import("@supabase/supabase-js").SupabaseClient, email: string): Promise<boolean> {
+  const { data } = await supabase.auth.getUser();
+  const u = data.user;
+  if (!u || !u.email_confirmed_at || u.email?.toLowerCase() !== email.toLowerCase()) return false;
+  const providers = Array.isArray(u.app_metadata?.["providers"]) ? (u.app_metadata["providers"] as unknown[]) : [];
+  return providers.length > 0 && providers.every((p) => p === "email" || p === "google");
+}
+
 function ticketId(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const bytes = crypto.getRandomValues(new Uint8Array(6));
@@ -43,7 +52,7 @@ export const submitSupportTicket = createServerFn({ method: "POST" })
       idempotencyKey: `support-ticket-${id}`,
       ...(email ? { replyTo: email } : {}),
     });
-    if (email) {
+    if (email && (await hasVerifiedEmail(context.supabase, email))) {
       await sendTemplateEmail("support-receipt", email, {
         templateData: { ticketId: id, subject: data.subject },
         idempotencyKey: `support-receipt-${id}`,
